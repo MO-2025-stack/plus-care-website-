@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pulse Care – Medications</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app-layout">
+
+  <main class="main-content">
+    <div class="page-header" style="display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <h1>💊 Medication Reminders</h1>
+        <p>Manage your medication schedules and track doses.</p>
+      </div>
+      <button class="btn btn-primary" onclick="showForm()" style="width:auto;">+ Add Medication</button>
+    </div>
+
+    <!-- Add / Edit Form -->
+    <div id="medForm" class="form-card" style="display:none; margin-bottom:24px;">
+      <h3 style="margin-bottom:20px; font-size:1rem; color:var(--text);">New Medication</h3>
+
+      <div id="formSuccess" class="alert alert-success" style="display:none;">✅ Medication saved!</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Medication Name *</label>
+          <input type="text" id="medName" placeholder="e.g. Amoxicillin" />
+        </div>
+        <div class="form-group">
+          <label>Dosage *</label>
+          <input type="text" id="medDose" placeholder="e.g. 500mg" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Frequency</label>
+          <select id="medFreq">
+            <option>Once daily</option>
+            <option>Twice daily</option>
+            <option>Three times daily</option>
+            <option>Every 8 hours</option>
+            <option>Weekly</option>
+            <option>As needed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Reminder Time</label>
+          <input type="time" id="medTime" value="08:00" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Instructions</label>
+          <select id="medInstr">
+            <option>After meals</option>
+            <option>Before meals</option>
+            <option>With food</option>
+            <option>With water</option>
+            <option>Before bed</option>
+            <option>No specific instruction</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="medStart" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes (optional)</label>
+        <textarea id="medNotes" placeholder="Any additional notes..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" style="width:auto;" onclick="saveMed()">Save Medication</button>
+        <button class="btn btn-outline" onclick="hideForm()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Medication Table -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Your Medications</h3>
+        <span id="medTotal" style="font-size:0.82rem; color:var(--muted);">Loading...</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Medication</th>
+              <th>Dosage</th>
+              <th>Frequency</th>
+              <th>Time</th>
+              <th>Instructions</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="medTableBody">
+          </tbody>
+        </table>
+        <div id="emptyMeds" style="padding:40px; text-align:center; color:var(--muted); display:none;">
+          No medications added yet. Click <strong>+ Add Medication</strong> to get started.
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="sidebar.js"></script>
+<script>
+  loadSidebar('medications');
+
+  // Default demo medications
+  const defaultMeds = [
+    { name:'Amoxicillin', dose:'500mg', freq:'Once daily', time:'08:00', instr:'After meals', start:'2026-06-20', notes:'', status:'Active' },
+    { name:'Vitamin D', dose:'1000 IU', freq:'Once daily', time:'12:00', instr:'With food', start:'2026-06-01', notes:'', status:'Active' },
+    { name:'Metformin', dose:'850mg', freq:'Twice daily', time:'07:00', instr:'After meals', start:'2026-05-15', notes:'Take with dinner too', status:'Active' },
+  ];
+
+  function getMeds() {
+    return JSON.parse(localStorage.getItem('pcMeds') || JSON.stringify(defaultMeds));
+  }
+
+  function renderMeds() {
+    const meds = getMeds();
+    const tbody = document.getElementById('medTableBody');
+    const empty = document.getElementById('emptyMeds');
+    document.getElementById('medTotal').textContent = `${meds.length} medication(s)`;
+
+    if (meds.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    tbody.innerHTML = meds.map((m, i) => `
+      <tr>
+        <td><strong>${m.name}</strong></td>
+        <td>${m.dose}</td>
+        <td>${m.freq}</td>
+        <td>${formatTime(m.time)}</td>
+        <td>${m.instr}</td>
+        <td><span class="badge badge-green">${m.status}</span></td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="markTaken(${i})">✓ Taken</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteMed(${i})" style="margin-left:6px;">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function formatTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':');
+    const hour = parseInt(h);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    return `${hour % 12 || 12}:${m} ${ampm}`;
+  }
+
+  function showForm() {
+    document.getElementById('medForm').style.display = 'block';
+    document.getElementById('medStart').value = new Date().toISOString().split('T')[0];
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function hideForm() {
+    document.getElementById('medForm').style.display = 'none';
+  }
+
+  function saveMed() {
+    const name = document.getElementById('medName').value.trim();
+    const dose = document.getElementById('medDose').value.trim();
+    if (!name || !dose) { alert('Please enter medication name and dosage.'); return; }
+
+    const meds = getMeds();
+    meds.unshift({
+      name, dose,
+      freq: document.getElementById('medFreq').value,
+      time: document.getElementById('medTime').value,
+      instr: document.getElementById('medInstr').value,
+      start: document.getElementById('medStart').value,
+      notes: document.getElementById('medNotes').value,
+      status: 'Active',
+    });
+    localStorage.setItem('pcMeds', JSON.stringify(meds));
+
+    document.getElementById('formSuccess').style.display = 'flex';
+    setTimeout(() => {
+      document.getElementById('formSuccess').style.display = 'none';
+      hideForm();
+      // Reset
+      ['medName','medDose','medNotes'].forEach(id => document.getElementById(id).value = '');
+      renderMeds();
+    }, 1200);
+  }
+
+  function deleteMed(i) {
+    if (!confirm('Remove this medication?')) return;
+    const meds = getMeds();
+    meds.splice(i, 1);
+    localStorage.setItem('pcMeds', JSON.stringify(meds));
+    renderMeds();
+  }
+
+  function markTaken(i) {
+    const meds = getMeds();
+    meds[i].status = 'Taken today';
+    localStorage.setItem('pcMeds', JSON.stringify(meds));
+    renderMeds();
+  }
+
+  renderMeds();
+</script>
+</body>
+</html>

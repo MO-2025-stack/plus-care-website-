@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pulse Care – Health Tracking</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .tracker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .tracker-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; box-shadow: var(--shadow); }
+    .tracker-card .emoji { font-size: 2rem; margin-bottom: 8px; }
+    .tracker-card .tc-value { font-size: 2.2rem; font-weight: 700; color: var(--teal-dark); }
+    .tracker-card .tc-goal { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .tracker-card .tc-label { font-size: 0.82rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .progress-bar { height: 8px; background: var(--border); border-radius: 4px; margin-top: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--teal); border-radius: 4px; transition: width 0.4s; }
+    .log-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+    .log-row .form-group { flex: 1; min-width: 120px; }
+    .history-entry { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.87rem; }
+    .history-entry:last-child { border-bottom: none; }
+    .history-date { font-weight: 600; color: var(--text); min-width: 90px; }
+    .history-stats { display: flex; gap: 18px; color: var(--muted); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>❤️ Health Tracking</h1>
+      <p>Record and monitor your daily health activities.</p>
+    </div>
+
+    <!-- Today's Summary Trackers -->
+    <div class="tracker-grid">
+      <div class="tracker-card">
+        <div class="emoji">💧</div>
+        <div class="tc-label">Water Intake</div>
+        <div class="tc-value" id="tWater">0</div>
+        <div class="tc-goal">glasses today · goal: 8</div>
+        <div class="progress-bar"><div class="progress-fill" id="pWater" style="width:0%"></div></div>
+      </div>
+      <div class="tracker-card">
+        <div class="emoji">🏃</div>
+        <div class="tc-label">Exercise</div>
+        <div class="tc-value" id="tExercise">0</div>
+        <div class="tc-goal">minutes today · goal: 30</div>
+        <div class="progress-bar"><div class="progress-fill" id="pExercise" style="width:0%"></div></div>
+      </div>
+      <div class="tracker-card">
+        <div class="emoji">😴</div>
+        <div class="tc-label">Sleep Last Night</div>
+        <div class="tc-value" id="tSleep">0</div>
+        <div class="tc-goal">hours · goal: 8</div>
+        <div class="progress-bar"><div class="progress-fill" id="pSleep" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+
+      <!-- Log Activity -->
+      <div class="card">
+        <div class="card-header"><h3>Log Today's Activities</h3></div>
+        <div class="card-body">
+          <div id="logSuccess" class="alert alert-success" style="display:none;">✅ Activity logged!</div>
+
+          <div class="form-group">
+            <label>💧 Water Intake (glasses)</label>
+            <input type="number" id="logWater" min="0" max="20" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>🏃 Exercise Duration (minutes)</label>
+            <input type="number" id="logExercise" min="0" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>🏋️ Exercise Type</label>
+            <select id="logExerciseType">
+              <option>Walking</option>
+              <option>Running / Jogging</option>
+              <option>Cycling</option>
+              <option>Swimming</option>
+              <option>Gym / Weights</option>
+              <option>Yoga / Stretching</option>
+              <option>Sports</option>
+              <option>Dancing</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>😴 Sleep Last Night (hours)</label>
+            <input type="number" id="logSleep" min="0" max="24" placeholder="7" step="0.5" />
+          </div>
+          <div class="form-group">
+            <label>❤️ Mood</label>
+            <select id="logMood">
+              <option>😄 Excellent</option>
+              <option>😊 Good</option>
+              <option>😐 Okay</option>
+              <option>😔 Poor</option>
+              <option>😩 Very Poor</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>🍽️ Meals Today</label>
+            <select id="logMeals">
+              <option>3 full meals</option>
+              <option>2 meals</option>
+              <option>1 meal</option>
+              <option>Skipped meals</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>📝 Notes</label>
+            <textarea id="logNotes" placeholder="How are you feeling? Any symptoms?"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="saveLog()">Save Today's Log</button>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Health History</h3>
+          <span id="historyCount" style="font-size:0.82rem; color:var(--muted);"></span>
+        </div>
+        <div class="card-body">
+          <div id="historyList">
+            <p style="color:var(--muted); text-align:center; padding:20px;">No entries yet. Start logging above!</p>
+          </div>
+        </div>
+
+        <!-- Weekly Tips -->
+        <div class="card-header" style="margin-top:8px; border-top:1px solid var(--border);"><h3>💡 Health Tips</h3></div>
+        <div class="card-body">
+          <ul class="item-list">
+            <li>
+              <div class="item-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66 4.24 4.24M2 12h6m8 0h6"/></svg></div>
+              <div class="item-info">
+                <div class="title">Stay Hydrated</div>
+                <div class="meta">Aim for 8 glasses of water per day to maintain optimal health.</div>
+              </div>
+            </li>
+            <li>
+              <div class="item-dot orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+              <div class="item-info">
+                <div class="title">Consistent Sleep</div>
+                <div class="meta">7–9 hours of sleep improves immune function and mood.</div>
+              </div>
+            </li>
+            <li>
+              <div class="item-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+              <div class="item-info">
+                <div class="title">30 Mins of Movement</div>
+                <div class="meta">Even a daily walk reduces risk of chronic disease significantly.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="sidebar.js"></script>
+<script>
+  loadSidebar('tracking');
+
+  function getLogs() {
+    return JSON.parse(localStorage.getItem('pcLogs') || '[]');
+  }
+
+  function updateSummary() {
+    const logs = getLogs();
+    if (logs.length === 0) return;
+    const today = logs[0]; // most recent
+    const w = parseInt(today.water || 0);
+    const e = parseInt(today.exercise || 0);
+    const s = parseFloat(today.sleep || 0);
+    document.getElementById('tWater').textContent = w;
+    document.getElementById('tExercise').textContent = e;
+    document.getElementById('tSleep').textContent = s;
+    document.getElementById('pWater').style.width = Math.min(w / 8 * 100, 100) + '%';
+    document.getElementById('pExercise').style.width = Math.min(e / 30 * 100, 100) + '%';
+    document.getElementById('pSleep').style.width = Math.min(s / 8 * 100, 100) + '%';
+  }
+
+  function renderHistory() {
+    const logs = getLogs();
+    const container = document.getElementById('historyList');
+    document.getElementById('historyCount').textContent = `${logs.length} entries`;
+    if (logs.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted); text-align:center; padding:20px;">No entries yet. Start logging above!</p>';
+      return;
+    }
+    container.innerHTML = logs.slice(0, 10).map(l => `
+      <div class="history-entry">
+        <div class="history-date">${l.date}</div>
+        <div class="history-stats">
+          <span>💧 ${l.water || 0} glasses</span>
+          <span>🏃 ${l.exercise || 0} min</span>
+          <span>😴 ${l.sleep || 0} hrs</span>
+          <span>${l.mood || ''}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function saveLog() {
+    const log = {
+      date: new Date().toLocaleDateString('en-KE', { weekday:'short', year:'numeric', month:'short', day:'numeric' }),
+      water: document.getElementById('logWater').value || 0,
+      exercise: document.getElementById('logExercise').value || 0,
+      exerciseType: document.getElementById('logExerciseType').value,
+      sleep: document.getElementById('logSleep').value || 0,
+      mood: document.getElementById('logMood').value,
+      meals: document.getElementById('logMeals').value,
+      notes: document.getElementById('logNotes').value,
+    };
+
+    const logs = getLogs();
+    logs.unshift(log);
+    localStorage.setItem('pcLogs', JSON.stringify(logs));
+
+    document.getElementById('logSuccess').style.display = 'flex';
+    setTimeout(() => document.getElementById('logSuccess').style.display = 'none', 2000);
+
+    updateSummary();
+    renderHistory();
+  }
+
+  updateSummary();
+  renderHistory();
+</script>
+</body>
+</html>

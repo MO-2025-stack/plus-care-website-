@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pulse Care – Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app-layout">
+  <!-- Sidebar injected by JS -->
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1 id="greeting">Good morning 👋</h1>
+      <p>Here's a summary of your healthcare activities today.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">Medications Today</div>
+        <div class="value" id="medCount">3</div>
+        <div class="sub">2 taken · 1 pending</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="label">Upcoming Appointments</div>
+        <div class="value" id="apptCount">2</div>
+        <div class="sub">Next: Tomorrow 9:00 AM</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Water Intake Today</div>
+        <div class="value" id="waterCount">4</div>
+        <div class="sub">glasses · goal: 8</div>
+      </div>
+      <div class="stat-card danger">
+        <div class="label">Missed This Week</div>
+        <div class="value">1</div>
+        <div class="sub">medication dose</div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content-grid">
+
+      <!-- Today's Medications -->
+      <div class="card">
+        <div class="card-header">
+          <h3>💊 Today's Medications</h3>
+          <a href="medications.html" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="card-body">
+          <ul class="item-list" id="medList">
+            <li>
+              <div class="item-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <div class="item-info">
+                <div class="title">Amoxicillin 500mg</div>
+                <div class="meta">After breakfast · Once daily</div>
+              </div>
+              <div class="item-time">
+                <span class="badge badge-green">Taken</span>
+              </div>
+            </li>
+            <li>
+              <div class="item-dot orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <div class="item-info">
+                <div class="title">Vitamin D 1000 IU</div>
+                <div class="meta">With lunch · Once daily</div>
+              </div>
+              <div class="item-time">
+                <span class="badge badge-orange">Pending</span>
+              </div>
+            </li>
+            <li>
+              <div class="item-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <div class="item-info">
+                <div class="title">Metformin 850mg</div>
+                <div class="meta">After dinner · Twice daily</div>
+              </div>
+              <div class="item-time">
+                <span class="badge badge-green">Taken</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Upcoming Appointments -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📅 Upcoming Appointments</h3>
+          <a href="appointments.html" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="card-body">
+          <ul class="item-list">
+            <li>
+              <div class="item-dot orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+              <div class="item-info">
+                <div class="title">Dr. Kamau – General Checkup</div>
+                <div class="meta">Nairobi Hospital · Room 204</div>
+              </div>
+              <div class="item-time">
+                Tomorrow<br>9:00 AM
+              </div>
+            </li>
+            <li>
+              <div class="item-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+              <div class="item-info">
+                <div class="title">Dr. Achieng – Dental Cleaning</div>
+                <div class="meta">Aga Khan Clinic · Ground Floor</div>
+              </div>
+              <div class="item-time">
+                Jul 5<br>2:30 PM
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Health Quick Log -->
+      <div class="card">
+        <div class="card-header">
+          <h3>🏃 Quick Health Log</h3>
+          <a href="tracking.html" class="btn btn-outline btn-sm">Full Tracker</a>
+        </div>
+        <div class="card-body">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div>
+              <label style="font-size:0.82rem; font-weight:600; color:var(--muted); display:block; margin-bottom:6px;">💧 Water (glasses)</label>
+              <input type="number" id="quickWater" min="0" max="20" value="4" style="width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:1.1rem; font-weight:700; color:var(--teal-dark);" />
+            </div>
+            <div>
+              <label style="font-size:0.82rem; font-weight:600; color:var(--muted); display:block; margin-bottom:6px;">🏃 Exercise (mins)</label>
+              <input type="number" id="quickExercise" min="0" value="30" style="width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:1.1rem; font-weight:700; color:var(--teal-dark);" />
+            </div>
+            <div>
+              <label style="font-size:0.82rem; font-weight:600; color:var(--muted); display:block; margin-bottom:6px;">😴 Sleep (hours)</label>
+              <input type="number" id="quickSleep" min="0" max="24" value="7" style="width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:1.1rem; font-weight:700; color:var(--teal-dark);" />
+            </div>
+            <div>
+              <label style="font-size:0.82rem; font-weight:600; color:var(--muted); display:block; margin-bottom:6px;">❤️ Mood</label>
+              <select id="quickMood" style="width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:0.95rem; color:var(--text);">
+                <option>😊 Good</option>
+                <option>😐 Okay</option>
+                <option>😔 Poor</option>
+                <option>😄 Excellent</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="saveQuickLog()">Save Today's Log</button>
+          <div id="logSaved" class="alert alert-success" style="display:none; margin-top:12px; margin-bottom:0;">✅ Logged successfully!</div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="card">
+        <div class="card-header">
+          <h3>🔔 Recent Notifications</h3>
+        </div>
+        <div class="card-body">
+          <ul class="item-list">
+            <li>
+              <div class="item-dot orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+              <div class="item-info">
+                <div class="title">Medication Reminder</div>
+                <div class="meta">Time to take Vitamin D 1000 IU</div>
+              </div>
+              <div class="item-time">12:00 PM</div>
+            </li>
+            <li>
+              <div class="item-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+              <div class="item-info">
+                <div class="title">Appointment Reminder</div>
+                <div class="meta">Dr. Kamau checkup is tomorrow at 9 AM</div>
+              </div>
+              <div class="item-time">8:00 AM</div>
+            </li>
+            <li>
+              <div class="item-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+              <div class="item-info">
+                <div class="title">Health Goal Achieved</div>
+                <div class="meta">You hit your step goal 3 days in a row!</div>
+              </div>
+              <div class="item-time">Yesterday</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="sidebar.js"></script>
+<script>
+  loadSidebar('dashboard');
+
+  // Greeting
+  const hour = new Date().getHours();
+  const user = localStorage.getItem('pcUser') || 'User';
+  let greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = `${greet}, ${user} 👋`;
+
+  // Load counts from localStorage if any
+  const meds = JSON.parse(localStorage.getItem('pcMeds') || '[]');
+  const appts = JSON.parse(localStorage.getItem('pcAppts') || '[]');
+  if (meds.length) document.getElementById('medCount').textContent = meds.length;
+  if (appts.length) document.getElementById('apptCount').textContent = appts.length;
+
+  function saveQuickLog() {
+    const log = {
+      date: new Date().toLocaleDateString(),
+      water: document.getElementById('quickWater').value,
+      exercise: document.getElementById('quickExercise').value,
+      sleep: document.getElementById('quickSleep').value,
+      mood: document.getElementById('quickMood').value,
+    };
+    const logs = JSON.parse(localStorage.getItem('pcLogs') || '[]');
+    logs.unshift(log);
+    localStorage.setItem('pcLogs', JSON.stringify(logs));
+    document.getElementById('waterCount').textContent = log.water;
+    document.getElementById('logSaved').style.display = 'flex';
+    setTimeout(() => document.getElementById('logSaved').style.display = 'none', 2500);
+  }
+</script>
+</body>
+</html>

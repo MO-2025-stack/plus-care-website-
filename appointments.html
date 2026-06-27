@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pulse Care – Appointments</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app-layout">
+
+  <main class="main-content">
+    <div class="page-header" style="display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <h1>📅 Appointments</h1>
+        <p>Schedule and manage your medical appointments.</p>
+      </div>
+      <button class="btn btn-primary" onclick="showForm()" style="width:auto;">+ Schedule Appointment</button>
+    </div>
+
+    <!-- Form -->
+    <div id="apptForm" class="form-card" style="display:none; margin-bottom:24px;">
+      <h3 style="margin-bottom:20px; font-size:1rem;">New Appointment</h3>
+
+      <div id="apptSuccess" class="alert alert-success" style="display:none;">✅ Appointment scheduled!</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Doctor / Specialist *</label>
+          <input type="text" id="apptDoctor" placeholder="e.g. Dr. Kamau" />
+        </div>
+        <div class="form-group">
+          <label>Appointment Type *</label>
+          <select id="apptType">
+            <option>General Checkup</option>
+            <option>Dental</option>
+            <option>Eye Clinic</option>
+            <option>Physiotherapy</option>
+            <option>Lab / Blood Test</option>
+            <option>Specialist Consultation</option>
+            <option>Follow-up</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" id="apptDate" />
+        </div>
+        <div class="form-group">
+          <label>Time *</label>
+          <input type="time" id="apptTime" value="09:00" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Hospital / Clinic</label>
+          <input type="text" id="apptHospital" placeholder="e.g. Nairobi Hospital" />
+        </div>
+        <div class="form-group">
+          <label>Location / Room</label>
+          <input type="text" id="apptRoom" placeholder="e.g. Room 204, Wing B" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="apptNotes" placeholder="Reason for visit, what to bring, etc."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" style="width:auto;" onclick="saveAppt()">Schedule Appointment</button>
+        <button class="btn btn-outline" onclick="hideForm()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Upcoming -->
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-header">
+        <h3>Upcoming Appointments</h3>
+        <span id="upcomingCount" style="font-size:0.82rem; color:var(--muted);"></span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Hospital</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="upcomingBody"></tbody>
+        </table>
+        <div id="emptyUpcoming" style="padding:32px; text-align:center; color:var(--muted); display:none;">
+          No upcoming appointments. Click <strong>+ Schedule Appointment</strong> to add one.
+        </div>
+      </div>
+    </div>
+
+    <!-- Past Appointments -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Past Appointments</h3>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Hospital</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="pastBody">
+            <tr>
+              <td>Dr. Njoroge</td>
+              <td>General Checkup</td>
+              <td>Jun 10, 2026</td>
+              <td>Kenyatta Hospital</td>
+              <td><span class="badge badge-green">Completed</span></td>
+            </tr>
+            <tr>
+              <td>Dr. Wambua</td>
+              <td>Lab / Blood Test</td>
+              <td>May 28, 2026</td>
+              <td>Aga Khan Clinic</td>
+              <td><span class="badge badge-green">Completed</span></td>
+            </tr>
+            <tr>
+              <td>Dr. Ochieng</td>
+              <td>Dental</td>
+              <td>May 5, 2026</td>
+              <td>The Nairobi Dental Clinic</td>
+              <td><span class="badge badge-red">Cancelled</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="sidebar.js"></script>
+<script>
+  loadSidebar('appointments');
+
+  const defaultAppts = [
+    { doctor:'Dr. Kamau', type:'General Checkup', date:'2026-06-28', time:'09:00', hospital:'Nairobi Hospital', room:'Room 204', notes:'Bring previous prescriptions', status:'Upcoming' },
+    { doctor:'Dr. Achieng', type:'Dental', date:'2026-07-05', time:'14:30', hospital:'Aga Khan Clinic', room:'Ground Floor', notes:'', status:'Upcoming' },
+  ];
+
+  function getAppts() {
+    return JSON.parse(localStorage.getItem('pcAppts') || JSON.stringify(defaultAppts));
+  }
+
+  function formatDate(d) {
+    return new Date(d).toLocaleDateString('en-KE', { weekday:'short', year:'numeric', month:'short', day:'numeric' });
+  }
+  function formatTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':');
+    const hour = parseInt(h);
+    return `${hour % 12 || 12}:${m} ${hour >= 12 ? 'PM' : 'AM'}`;
+  }
+
+  function renderAppts() {
+    const appts = getAppts();
+    const today = new Date().toISOString().split('T')[0];
+    const upcoming = appts.filter(a => a.date >= today);
+    const uBody = document.getElementById('upcomingBody');
+    const emptyU = document.getElementById('emptyUpcoming');
+    document.getElementById('upcomingCount').textContent = `${upcoming.length} scheduled`;
+
+    if (upcoming.length === 0) {
+      uBody.innerHTML = '';
+      emptyU.style.display = 'block';
+    } else {
+      emptyU.style.display = 'none';
+      uBody.innerHTML = upcoming.map((a, i) => `
+        <tr>
+          <td><strong>${a.doctor}</strong></td>
+          <td>${a.type}</td>
+          <td>${formatDate(a.date)}</td>
+          <td>${formatTime(a.time)}</td>
+          <td>${a.hospital}${a.room ? ' · ' + a.room : ''}</td>
+          <td><span class="badge badge-orange">Upcoming</span></td>
+          <td>
+            <button class="btn btn-danger btn-sm" onclick="cancelAppt(${i})">Cancel</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function showForm() {
+    document.getElementById('apptForm').style.display = 'block';
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('apptDate').value = tomorrow.toISOString().split('T')[0];
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function hideForm() { document.getElementById('apptForm').style.display = 'none'; }
+
+  function saveAppt() {
+    const doctor = document.getElementById('apptDoctor').value.trim();
+    const date   = document.getElementById('apptDate').value;
+    if (!doctor || !date) { alert('Please fill in doctor and date.'); return; }
+
+    const appts = getAppts();
+    appts.push({
+      doctor,
+      type: document.getElementById('apptType').value,
+      date,
+      time: document.getElementById('apptTime').value,
+      hospital: document.getElementById('apptHospital').value,
+      room: document.getElementById('apptRoom').value,
+      notes: document.getElementById('apptNotes').value,
+      status: 'Upcoming',
+    });
+    appts.sort((a, b) => a.date.localeCompare(b.date));
+    localStorage.setItem('pcAppts', JSON.stringify(appts));
+
+    document.getElementById('apptSuccess').style.display = 'flex';
+    setTimeout(() => {
+      document.getElementById('apptSuccess').style.display = 'none';
+      hideForm();
+      ['apptDoctor','apptHospital','apptRoom','apptNotes'].forEach(id => document.getElementById(id).value = '');
+      renderAppts();
+    }, 1200);
+  }
+
+  function cancelAppt(i) {
+    if (!confirm('Cancel this appointment?')) return;
+    const appts = getAppts();
+    const today = new Date().toISOString().split('T')[0];
+    const upcoming = appts.filter(a => a.date >= today);
+    const idx = appts.indexOf(upcoming[i]);
+    appts.splice(idx, 1);
+    localStorage.setItem('pcAppts', JSON.stringify(appts));
+    renderAppts();
+  }
+
+  renderAppts();
+</script>
+</body>
+</html>
